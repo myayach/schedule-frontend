@@ -1,602 +1,1975 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-theme="light">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Расписание аудиторий | Мининский университет</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏛️</text></svg>">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --minin-red: #C41E3A;
-            --minin-red-dark: #8B0000;
-            --minin-red-light: #FF6B6B;
-            --minin-blue: #1B3A5C;
-            --minin-blue-dark: #0F2440;
-            --minin-dark: #1A1A2E;
-            --minin-gray: #2D2D44;
-            --status-free: #10B981;
-            --status-busy: #EF4444;
-            --status-ending: #F59E0B;
-            --type-lecture: #A855F7;
-            --type-practice: #06B6D4;
-            --type-lab: #10B981;
-            --type-ksr: #F59E0B;
-            --type-exam: #EF4444;
-            --type-other: #94A3B8;
-            --radius-sm: 8px;
-            --radius-md: 12px;
-            --radius-lg: 16px;
-            --radius-xl: 24px;
-            --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<script>
+  // Apply theme before CSS paints to avoid flash
+  (function(){
+    var t=localStorage.getItem('theme')||'light';
+    document.documentElement.setAttribute('data-theme',t);
+  })();
+</script>
+<title>Расписание аудиторий | Мининский университет</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%233E2B2E'/><text y='.9em' font-size='70' x='15'>🏛</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=TT+Norms+Pro:wght@400;500;600;700;800&family=Alegreya+SC:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;700;800&family=Golos+Text:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ===== СВЕТЛАЯ ТЕМА (дефолт) ===== */
+:root {
+  --brand-brown: #3E2B2E;
+  --brand-beige: #EBE5D9;
+  --brand-green: #05664A;
 
-        * { margin: 0; padding: 0; box-sizing: border-box; }
+  --bg: #F2EDE5;
+  --surface: #FFFFFF;
+  --surface-2: #EDE8E0;
+  --surface-3: #E3DDD5;
+  --map-bg: #E8E2D9;
+  --border: rgba(62,43,46,0.09);
+  --border-strong: rgba(62,43,46,0.16);
+  --text-primary: #1A1210;
+  --text-secondary: #6A5D55;
+  --text-muted: #9A8F87;
 
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background: linear-gradient(160deg, #0F2440 0%, #1A1A2E 35%, #162240 65%, #1B3A5C 100%);
-            color: #fff;
-            min-height: 100vh;
-            -webkit-font-smoothing: antialiased;
-        }
+  --type-lecture: #7C3AED;
+  --type-practice: #0284C7;
+  --type-lab: #047857;
+  --type-ksr: #B45309;
+  --type-exam: #DC2626;
+  --type-other: #64748B;
 
-        body::before {
-            content: '';
-            position: fixed; inset: 0;
-            background: 
-                radial-gradient(ellipse at 15% 50%, rgba(196,30,58,0.04) 0%, transparent 50%),
-                radial-gradient(ellipse at 85% 50%, rgba(27,58,92,0.06) 0%, transparent 50%),
-                radial-gradient(ellipse at 50% 0%, rgba(6,182,212,0.03) 0%, transparent 50%);
-            pointer-events: none; z-index: 0;
-        }
+  --status-free: #05664A;
+  --status-busy: #C0392B;
+  --status-ending: #D97706;
 
-        .app-container { position: relative; z-index: 1; max-width: 1400px; margin: 0 auto; padding: 0 28px; }
+  --chip-free-bg: #DCFCE7; --chip-free-text: #166534;
+  --chip-busy-bg: #FEE2E2; --chip-busy-text: #991B1B;
+  --chip-ending-bg: #FEF3C7; --chip-ending-text: #92400E;
 
-        .header { padding: 28px 0 18px; border-bottom: 1px solid rgba(255,255,255,0.05); }
-        .header-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; flex-wrap: wrap; gap: 14px; }
-        .logo-section { display: flex; align-items: center; gap: 14px; }
-        .logo-icon { width: 48px; height: 48px; background: linear-gradient(135deg, #C41E3A, #8B0000); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; font-size: 22px; box-shadow: 0 4px 20px rgba(196,30,58,0.3); }
-        .logo-text h1 { font-size: 1.45rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1.2; }
-        .logo-text .subtitle { font-size: 0.76rem; color: #9CA3AF; font-weight: 400; }
+  --lesson-now-bg: #FFF8F5;
+  --lesson-ending-bg: #FFFBEB;
+  --room-fill-free: #C6F2D4;
+  --room-fill-busy: #FECACA;
+  --room-fill-ending: #FDE68A;
+  --room-fill-unknown: #E5DFD6;
 
-        .header-badge { background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.2); padding: 8px 18px; border-radius: 50px; font-size: 0.8rem; font-weight: 500; color: #34D399; display: flex; align-items: center; gap: 8px; }
-        .live-dot { width: 8px; height: 8px; background: #10B981; border-radius: 50%; animation: livePulse 2s infinite; }
-        @keyframes livePulse { 0%,100% { opacity:1; box-shadow:0 0 0 0 rgba(16,185,129,0.5); } 50% { opacity:0.4; box-shadow:0 0 0 10px rgba(16,185,129,0); } }
+  --r-sm: 8px; --r-md: 12px; --r-lg: 16px; --r-xl: 20px; --r-2xl: 28px;
+  --panel-height: 60px;
+  --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  --shadow-panel: -6px 0 24px rgba(62,43,46,0.07);
+  --shadow-dropdown: 0 -8px 32px rgba(62,43,46,0.10);
+}
 
-        .header-info { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; font-size: 0.8rem; color: #9CA3AF; }
-        .header-info .sep { width: 1px; height: 14px; background: rgba(255,255,255,0.08); }
+/* ===== ТЁМНАЯ ТЕМА ===== */
+[data-theme="dark"] {
+  --brand-brown: #2C1F22;
+  --brand-beige: #D4CCB8;
+  --brand-green: #10B981;
 
-        .status-bar-container { margin: 16px 0; }
-        .status-bar { padding: 18px 24px; border-radius: var(--radius-lg); display: flex; align-items: center; gap: 14px; font-weight: 600; font-size: 0.92rem; transition: var(--transition); position: relative; overflow: hidden; }
-        .status-bar::after { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, transparent, rgba(255,255,255,0.02)); pointer-events: none; }
-        .status-bar.free { background: linear-gradient(135deg, #065F46, #047857); border: 1px solid rgba(16,185,129,0.2); }
-        .status-bar.busy { background: linear-gradient(135deg, #7F1D1D, #991B1B); border: 1px solid rgba(239,68,68,0.2); }
-        .status-bar.ending { background: linear-gradient(135deg, #78350F, #92400E); border: 1px solid rgba(245,158,11,0.25); animation: endingGlow 1.5s infinite; }
-        .status-bar.loading { background: linear-gradient(135deg, #1E3A5F, #1B3A5C); border: 1px solid rgba(255,255,255,0.05); }
-        .status-bar.error { background: linear-gradient(135deg, #374151, #4B5563); border: 1px solid rgba(255,255,255,0.05); }
-        @keyframes endingGlow { 0%,100% { box-shadow:0 0 12px rgba(245,158,11,0.15); } 50% { box-shadow:0 0 28px rgba(245,158,11,0.35); } }
-        .status-icon { font-size: 1.7rem; flex-shrink: 0; }
-        .status-text { flex: 1; }
-        .status-text .main-text { font-size: 0.98rem; margin-bottom: 2px; }
-        .status-text .sub-text { font-size: 0.76rem; opacity: 0.8; font-weight: 400; }
-        .status-right { text-align: right; flex-shrink: 0; }
-        .status-right .couple-num { font-size: 1.35rem; font-weight: 700; line-height: 1; }
-        .status-right .couple-label { font-size: 0.62rem; opacity: 0.6; text-transform: uppercase; letter-spacing: 0.06em; }
+  --bg: #16110F;
+  --surface: #1F1815;
+  --surface-2: #2A211D;
+  --surface-3: #342925;
+  --map-bg: #251D1A;
+  --border: rgba(212,204,184,0.08);
+  --border-strong: rgba(212,204,184,0.14);
+  --text-primary: #EDE8DF;
+  --text-secondary: #A89880;
+  --text-muted: #6E6055;
 
-        .controls-panel { background: rgba(255,255,255,0.012); border: 1px solid rgba(255,255,255,0.035); border-radius: var(--radius-lg); padding: 14px 18px; margin-bottom: 10px; backdrop-filter: blur(10px); }
-        .controls-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-        .controls-row.top { margin-bottom: 10px; }
+  --type-lecture: #A78BFA;
+  --type-practice: #38BDF8;
+  --type-lab: #34D399;
+  --type-ksr: #FCD34D;
+  --type-exam: #F87171;
+  --type-other: #94A3B8;
 
-        .search-input { flex: 1; min-width: 150px; padding: 9px 16px; background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.06); border-radius: 50px; color: #fff; font-size: 0.84rem; font-family: 'Inter', sans-serif; transition: var(--transition); outline: none; }
-        .search-input:focus { border-color: #C41E3A; background: rgba(255,255,255,0.05); box-shadow: 0 0 0 3px rgba(196,30,58,0.06); }
-        .search-input::placeholder { color: #9CA3AF; }
+  --status-free: #34D399;
+  --status-busy: #F87171;
+  --status-ending: #FBBF24;
 
-        .date-picker-group { display: flex; align-items: center; gap: 6px; }
-        .date-nav-btn { width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.02); color: #fff; cursor: pointer; font-size: 0.9rem; display: flex; align-items: center; justify-content: center; transition: var(--transition); flex-shrink: 0; }
-        .date-nav-btn:hover { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.18); }
-        .date-input { padding: 9px 8px; background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.06); border-radius: 50px; color: #fff; font-size: 0.82rem; font-family: 'Inter', sans-serif; outline: none; cursor: pointer; text-align: center; width: 120px; transition: var(--transition); }
-        .date-input:focus { border-color: #C41E3A; box-shadow: 0 0 0 3px rgba(196,30,58,0.06); }
-        .date-input::-webkit-calendar-picker-indicator { filter: invert(0.65); cursor: pointer; }
-        .today-btn { padding: 9px 16px; background: rgba(196,30,58,0.12); border: 1px solid rgba(196,30,58,0.25); border-radius: 50px; color: #FF6B6B; cursor: pointer; font-size: 0.8rem; font-weight: 600; font-family: 'Inter', sans-serif; transition: var(--transition); white-space: nowrap; }
-        .today-btn:hover { background: rgba(196,30,58,0.22); }
+  --chip-free-bg: rgba(52,211,153,0.15); --chip-free-text: #6EE7B7;
+  --chip-busy-bg: rgba(248,113,113,0.15); --chip-busy-text: #FCA5A5;
+  --chip-ending-bg: rgba(251,191,36,0.15); --chip-ending-text: #FCD34D;
 
-        .category-tabs { display: flex; gap: 7px; flex-wrap: wrap; }
-        .category-tab { padding: 8px 16px; background: transparent; border: 1px solid rgba(255,255,255,0.07); border-radius: 50px; color: #9CA3AF; cursor: pointer; font-size: 0.78rem; font-weight: 500; font-family: 'Inter', sans-serif; transition: var(--transition); white-space: nowrap; }
-        .category-tab:hover { border-color: rgba(255,255,255,0.18); color: #fff; background: rgba(255,255,255,0.02); }
-        .category-tab.active { background: #C41E3A; border-color: #C41E3A; color: #fff; box-shadow: 0 4px 14px rgba(196,30,58,0.3); }
+  --lesson-now-bg: #2A1F1A;
+  --lesson-ending-bg: #261E12;
+  --room-fill-free: #1A3D2B;
+  --room-fill-busy: #3D1A1A;
+  --room-fill-ending: #3D2F0A;
+  --room-fill-unknown: #2A2118;
 
-        .legend-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; font-size: 0.68rem; color: #9CA3AF; align-items: center; }
-        .legend-square { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 2px; vertical-align: middle; }
+  --shadow-panel: -6px 0 24px rgba(0,0,0,0.4);
+  --shadow-dropdown: 0 -8px 32px rgba(0,0,0,0.4);
+}
 
-        .room-section { margin-bottom: 10px; }
-        .section-label { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; padding: 0 2px; }
-        .section-label span:first-child { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: #9CA3AF; font-weight: 600; }
-        .section-label span:last-child { font-size: 0.64rem; color: #9CA3AF; opacity: 0.4; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
 
-        .room-grid { display: flex; flex-wrap: wrap; gap: 7px; max-height: 420px; overflow-y: auto; padding: 4px 0; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.03) transparent; min-height: 40px; }
-        .room-grid::-webkit-scrollbar { width: 3px; }
-        .room-grid::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.03); border-radius: 10px; }
+html, body {
+  height: 100%;
+  overflow: hidden;
+}
 
-        .room-chip { padding: 8px 15px; background: rgba(255,255,255,0.012); border: 1px solid rgba(255,255,255,0.04); border-radius: 50px; cursor: pointer; font-size: 0.8rem; font-weight: 500; transition: var(--transition); white-space: nowrap; color: #9CA3AF; font-family: 'Inter', sans-serif; }
-        .room-chip:hover { border-color: rgba(255,255,255,0.16); color: #fff; background: rgba(255,255,255,0.03); transform: translateY(-2px); }
-        .room-chip.active { background: #fff; color: #1A1A2E; border-color: #fff; font-weight: 600; box-shadow: 0 4px 14px rgba(255,255,255,0.1); }
+body {
+  font-family: 'Golos Text', -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  display: flex;
+  flex-direction: column;
+}
 
-        .main-content { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 24px; }
-        @media (max-width: 1024px) { .main-content { grid-template-columns: 1fr; } }
+/* ===== HEADER ===== */
+.header {
+  height: 58px;
+  background: var(--brand-brown);
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  gap: 16px;
+  flex-shrink: 0;
+  z-index: 100;
+  position: relative;
+}
 
-        .schedule-column { background: rgba(255,255,255,0.012); border: 1px solid rgba(255,255,255,0.03); border-radius: var(--radius-xl); overflow: hidden; backdrop-filter: blur(10px); }
-        .column-header { padding: 14px 18px; border-bottom: 1px solid rgba(255,255,255,0.03); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
-        .column-header h2 { font-size: 0.95rem; font-weight: 600; display: flex; align-items: center; gap: 8px; }
-        .column-header .date { font-size: 0.75rem; color: #9CA3AF; font-weight: 500; }
+.logo-block {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
 
-        .schedule-list { padding: 10px; max-height: 560px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.03) transparent; }
-        .schedule-list::-webkit-scrollbar { width: 3px; }
-        .schedule-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.03); border-radius: 10px; }
+.logo-icon-svg {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+}
 
-        .lesson-card { background: rgba(255,255,255,0.012); border: 1px solid rgba(255,255,255,0.025); border-radius: var(--radius-md); padding: 12px 14px; margin-bottom: 7px; transition: var(--transition); position: relative; }
-        .lesson-card::before { content: ''; position: absolute; left: 0; top: 0; width: 4px; height: 100%; border-radius: 4px 0 0 4px; }
-        .lesson-card.type-lecture::before { background: var(--type-lecture); }
-        .lesson-card.type-practice::before { background: var(--type-practice); }
-        .lesson-card.type-lab::before { background: var(--type-lab); }
-        .lesson-card.type-ksr::before { background: var(--type-ksr); }
-        .lesson-card.type-exam::before { background: var(--type-exam); }
-        .lesson-card.type-other::before { background: var(--type-other); }
-        .lesson-card.current { background: rgba(196,30,58,0.05); border-color: rgba(196,30,58,0.12); }
-        .lesson-card.ending { background: rgba(245,158,11,0.04); border-color: rgba(245,158,11,0.12); }
-        .lesson-card.past { opacity: 0.28; }
-        .lesson-card:hover { transform: translateX(2px); background: rgba(255,255,255,0.025); }
+.logo-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
 
-        .lesson-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; flex-wrap: wrap; gap: 4px; }
-        .lesson-couple-num { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.5; }
-        .lesson-type-badge { padding: 1px 7px; border-radius: 50px; font-size: 0.64rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
-        .badge-lecture { background: rgba(168,85,247,0.12); color: #C084FC; }
-        .badge-practice { background: rgba(6,182,212,0.12); color: #22D3EE; }
-        .badge-lab { background: rgba(16,185,129,0.12); color: #34D399; }
-        .badge-ksr { background: rgba(245,158,11,0.12); color: #FBBF24; }
-        .badge-exam { background: rgba(239,68,68,0.12); color: #F87171; }
-        .badge-other { background: rgba(148,163,184,0.1); color: #94A3B8; }
+.logo-title {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--brand-beige);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
 
-        .lesson-time-row { font-size: 0.8rem; color: #9CA3AF; margin-bottom: 5px; display: flex; align-items: center; gap: 6px; }
-        .badge-now { padding: 1px 6px; border-radius: 50px; font-size: 0.58rem; font-weight: 700; text-transform: uppercase; background: #C41E3A; color: #fff; animation: badgePulse 1.5s infinite; }
-        .badge-ending { padding: 1px 6px; border-radius: 50px; font-size: 0.58rem; font-weight: 700; text-transform: uppercase; background: #F59E0B; color: #000; }
-        @keyframes badgePulse { 0%,100% { opacity:1; } 50% { opacity:0.65; } }
+.logo-sub {
+  font-size: 0.65rem;
+  color: rgba(235,229,217,0.5);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
 
-        .lesson-subject { font-size: 0.9rem; font-weight: 600; margin-bottom: 6px; line-height: 1.3; }
-        .lesson-meta { display: flex; gap: 6px; flex-wrap: wrap; }
-        .lesson-meta span { display: inline-flex; align-items: center; gap: 3px; padding: 3px 7px; background: rgba(255,255,255,0.015); border-radius: var(--radius-sm); font-size: 0.7rem; color: #9CA3AF; }
-        .lesson-meta .teacher-name { color: #FF6B6B; }
+.header-divider {
+  width: 1px;
+  height: 24px;
+  background: rgba(235,229,217,0.12);
+  flex-shrink: 0;
+}
 
-        .empty-state { text-align: center; padding: 40px 20px; color: #9CA3AF; }
-        .empty-icon { font-size: 2rem; margin-bottom: 10px; opacity: 0.25; }
-        .empty-state h3 { font-size: 0.9rem; margin-bottom: 3px; color: #fff; font-weight: 500; }
-        .empty-state p { font-size: 0.74rem; opacity: 0.35; }
+.header-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.72rem;
+  color: rgba(235,229,217,0.55);
+  flex-shrink: 0;
+}
 
-        .footer { padding: 16px 0; border-top: 1px solid rgba(255,255,255,0.035); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 0.72rem; color: #9CA3AF; }
-        .footer a { color: #FF6B6B; text-decoration: none; }
-        .footer a:hover { text-decoration: underline; }
-        .footer .authors { display: flex; gap: 8px; align-items: center; opacity: 0.5; }
-        .footer .authors .dot-sep { width: 3px; height: 3px; border-radius: 50%; background: #9CA3AF; }
+.header-time {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--brand-beige);
+  letter-spacing: 0.04em;
+}
 
-        @media (max-width: 768px) {
-            .header { padding: 16px 0; }
-            .header-top { flex-direction: column; align-items: flex-start; }
-            .logo-text h1 { font-size: 1.15rem; }
-            .status-bar { font-size: 0.78rem; padding: 12px; }
-            .status-right .couple-num { font-size: 1rem; }
-            .schedule-list { max-height: 340px; }
-            .room-grid { max-height: 240px; }
-            .date-picker-group { width: 100%; justify-content: flex-start; }
-        }
-    </style>
+.header-spacer { flex: 1; }
+
+/* Building selector */
+.building-selector {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(235,229,217,0.06);
+  border: 1px solid rgba(235,229,217,0.1);
+  border-radius: 40px;
+  padding: 4px 6px 4px 12px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.building-selector span {
+  font-size: 0.72rem;
+  color: rgba(235,229,217,0.7);
+  font-weight: 500;
+}
+
+.building-selector .arrow {
+  width: 18px;
+  height: 18px;
+  background: rgba(235,229,217,0.08);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.55rem;
+  color: rgba(235,229,217,0.5);
+}
+
+/* Floor tabs in header */
+.floor-tabs {
+  display: flex;
+  gap: 3px;
+  background: rgba(235,229,217,0.06);
+  border: 1px solid rgba(235,229,217,0.1);
+  padding: 3px;
+  border-radius: 40px;
+  flex-shrink: 0;
+}
+
+.floor-tab {
+  padding: 4px 14px;
+  border-radius: 40px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: rgba(235,229,217,0.5);
+  cursor: pointer;
+  transition: var(--transition);
+  border: none;
+  background: transparent;
+  font-family: 'Golos Text', sans-serif;
+  white-space: nowrap;
+}
+
+.floor-tab.active {
+  background: var(--brand-beige);
+  color: var(--brand-brown);
+}
+
+/* ===== MAIN LAYOUT ===== */
+.main-layout {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+  position: relative;
+}
+
+/* ===== MAP AREA ===== */
+.map-area {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  background: var(--map-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Pinch-zoom container - touch-action:none prevents browser page zoom on map */
+#mapWrapper {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.map-wrapper {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  position: relative;
+}
+
+.floor-map {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+}
+
+/* Room states on map */
+.room-clickable {
+  cursor: pointer;
+  transition: filter 0.15s ease, opacity 0.15s ease;
+}
+
+.room-clickable:hover {
+  filter: brightness(0.88) drop-shadow(0 0 6px rgba(62,43,46,0.35));
+}
+
+.room-clickable.selected {
+  filter: drop-shadow(0 0 8px rgba(62,43,46,0.6));
+}
+
+/* Room fill states */
+.room-fill-free { fill: var(--room-fill-free) !important; }
+.room-fill-busy { fill: var(--room-fill-busy) !important; }
+.room-fill-ending { fill: var(--room-fill-ending) !important; }
+.room-fill-unknown { fill: var(--room-fill-unknown) !important; }
+.room-fill-inactive { fill: var(--surface-3) !important; opacity: 0.6; }
+
+.room-label-text {
+  font-family: 'Golos Text', sans-serif;
+  font-size: 9px;
+  font-weight: 700;
+  fill: #3E2B2E;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+  user-select: none;
+}
+
+.room-label-text.inactive-text {
+  fill: #9E9289;
+}
+
+/* ===== DETAIL PANEL (right side) ===== */
+.detail-panel {
+  width: 340px;
+  flex-shrink: 0;
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transform: translateX(100%);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 50;
+  box-shadow: var(--shadow-panel);
+}
+
+.detail-panel.open {
+  transform: translateX(0);
+}
+
+.detail-header {
+  padding: 16px 16px 0;
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 14px;
+}
+
+.detail-room-name {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--brand-brown);
+  line-height: 1;
+  margin-bottom: 8px;
+}
+
+.detail-status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 40px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.chip-free { background: var(--chip-free-bg); color: var(--chip-free-text); }
+.chip-busy { background: var(--chip-busy-bg); color: var(--chip-busy-text); }
+.chip-ending { background: var(--chip-ending-bg); color: var(--chip-ending-text); }
+.chip-unknown { background: var(--surface-2); color: var(--text-muted); }
+
+.detail-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  transition: var(--transition);
+}
+
+.detail-close:hover { background: var(--surface-3); }
+
+/* Day tabs in detail */
+.detail-day-tabs {
+  display: flex;
+  padding: 10px 16px 0;
+  gap: 0;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.detail-day-tab {
+  flex: 1;
+  padding: 8px 4px 10px;
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: var(--transition);
+  background: none;
+  border-top: none;
+  border-left: none;
+  border-right: none;
+  font-family: 'Golos Text', sans-serif;
+}
+
+.detail-day-tab.active {
+  color: var(--brand-brown);
+  border-bottom-color: var(--brand-brown);
+}
+
+/* Date nav in detail */
+.detail-date-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.date-nav-btn-sm {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+  transition: var(--transition);
+  flex-shrink: 0;
+}
+
+.date-nav-btn-sm:hover { background: var(--surface-3); }
+
+.date-display-placeholder { display: none; }
+
+.today-btn-sm {
+  padding: 5px 12px;
+  border-radius: 40px;
+  border: 1px solid var(--border);
+  background: transparent;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: var(--transition);
+  font-family: 'Golos Text', sans-serif;
+  white-space: nowrap;
+}
+
+.today-btn-sm:hover { background: var(--surface-2); }
+
+/* Schedule in detail */
+.detail-schedule {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.detail-schedule::-webkit-scrollbar { width: 4px; }
+.detail-schedule::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+
+.lesson-item {
+  position: relative;
+  padding: 10px 12px 10px 16px;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  margin-bottom: 7px;
+  border: 1px solid transparent;
+  transition: var(--transition);
+  overflow: hidden;
+}
+
+.lesson-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  border-radius: 0;
+}
+
+.lesson-item.type-lecture::before { background: var(--type-lecture); }
+.lesson-item.type-practice::before { background: var(--type-practice); }
+.lesson-item.type-lab::before { background: var(--type-lab); }
+.lesson-item.type-ksr::before { background: var(--type-ksr); }
+.lesson-item.type-exam::before { background: var(--type-exam); }
+.lesson-item.type-other::before { background: var(--type-other); }
+
+.lesson-item.is-now {
+  background: var(--lesson-now-bg);
+  border-color: rgba(62,43,46,0.1);
+}
+
+.lesson-item.is-ending {
+  background: var(--lesson-ending-bg);
+  border-color: rgba(217,119,6,0.15);
+}
+
+.lesson-item.is-past { opacity: 0.4; }
+
+.lesson-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+  gap: 6px;
+}
+
+.lesson-time {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.lesson-type-badge {
+  padding: 2px 7px;
+  border-radius: 40px;
+  font-size: 0.6rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.badge-lecture { background: rgba(124,58,237,0.12); color: var(--type-lecture); }
+.badge-practice { background: rgba(2,132,199,0.12); color: var(--type-practice); }
+.badge-lab { background: rgba(4,120,87,0.12); color: var(--type-lab); }
+.badge-ksr { background: rgba(180,83,9,0.12); color: var(--type-ksr); }
+.badge-exam { background: rgba(220,38,38,0.12); color: var(--type-exam); }
+.badge-other { background: rgba(100,116,139,0.12); color: var(--type-other); }
+
+.badge-now {
+  padding: 2px 7px;
+  border-radius: 40px;
+  font-size: 0.6rem;
+  font-weight: 700;
+  background: var(--brand-brown);
+  color: var(--brand-beige);
+  animation: nowPulse 2s infinite;
+}
+
+.badge-ending {
+  padding: 2px 7px;
+  border-radius: 40px;
+  font-size: 0.6rem;
+  font-weight: 700;
+  background: #FDE68A;
+  color: #92400E;
+}
+
+@keyframes nowPulse {
+  0%,100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+.lesson-subject {
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.35;
+  margin-bottom: 5px;
+}
+
+.lesson-meta-row {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.lesson-meta-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  background: rgba(62,43,46,0.04);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.lesson-meta-tag.teacher { color: var(--brand-brown); }
+
+.empty-state-detail {
+  text-align: center;
+  padding: 40px 20px;
+}
+
+.empty-state-detail .empty-icon {
+  font-size: 2rem;
+  margin-bottom: 10px;
+  opacity: 0.3;
+}
+
+.empty-state-detail h3 {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 4px;
+}
+
+.empty-state-detail p {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+/* ===== BOTTOM SEARCH BAR ===== */
+.bottom-bar {
+  height: 60px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  gap: 12px;
+  flex-shrink: 0;
+  z-index: 200;
+}
+
+.search-wrap {
+  flex: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.search-icon {
+  position: absolute;
+  left: 12px;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  pointer-events: none;
+}
+
+.search-input {
+  width: 100%;
+  padding: 10px 12px 10px 36px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 40px;
+  font-size: 0.82rem;
+  font-family: 'Golos Text', sans-serif;
+  color: var(--text-primary);
+  outline: none;
+  transition: var(--transition);
+}
+
+.search-input:focus {
+  border-color: var(--brand-brown);
+  background: var(--surface);
+  box-shadow: 0 0 0 3px rgba(62,43,46,0.06);
+}
+
+.search-input::placeholder { color: var(--text-muted); }
+
+/* Search dropdown */
+.search-dropdown {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-xl);
+  max-height: 280px;
+  overflow-y: auto;
+  box-shadow: 0 -8px 32px rgba(62,43,46,0.12);
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+  z-index: 300;
+}
+
+.search-dropdown::-webkit-scrollbar { width: 4px; }
+.search-dropdown::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+
+.dropdown-section-title {
+  padding: 10px 14px 4px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.dropdown-room-item {
+  padding: 9px 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: var(--transition);
+  border-radius: var(--r-sm);
+  margin: 2px 6px;
+}
+
+.dropdown-room-item:hover {
+  background: var(--surface-2);
+}
+
+.dropdown-room-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.dot-free { background: var(--status-free); }
+.dot-busy { background: var(--status-busy); }
+.dot-ending { background: var(--status-ending); }
+.dot-unknown { background: var(--border-strong); }
+
+.dropdown-room-name {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.dropdown-room-sub {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  margin-left: auto;
+}
+
+/* Legend in bottom bar */
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.62rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* Map loading overlay */
+.map-loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0,0,0,0.15);
+  backdrop-filter: blur(4px);
+  z-index: 10;
+}
+
+.map-loading.hidden { display: none; }
+
+.spinner {
+  width: 32px;
+  height: 32px;
+  border: 3px solid var(--border-strong);
+  border-top-color: var(--brand-brown);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Toast notification */
+.toast {
+  position: fixed;
+  bottom: 76px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--brand-brown);
+  color: var(--brand-beige);
+  padding: 10px 20px;
+  border-radius: 40px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  opacity: 0;
+  transition: all 0.25s ease;
+  z-index: 500;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ===== LEGEND FOR LESSON TYPES - inside schedule ===== */
+.type-legend-strip {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.type-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.6rem;
+  color: var(--text-muted);
+}
+
+.type-legend-sq {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+/* Map room status pill overlay */
+.map-room-info-bubble {
+  position: absolute;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
+  padding: 8px 12px;
+  font-size: 0.75rem;
+  box-shadow: 0 4px 16px rgba(62,43,46,0.15);
+  pointer-events: none;
+  z-index: 20;
+  white-space: nowrap;
+  display: none;
+}
+
+/* Collapsed map message */
+.map-no-room {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(62,43,46,0.06);
+  border: 1px solid var(--border);
+  border-radius: 40px;
+  padding: 7px 16px;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* ===== MOBILE ===== */
+@media (max-width: 768px) {
+  .header-meta .date-label { display: none; }
+  .logo-sub { display: none; }
+  .legend { display: none; }
+  
+  .detail-panel {
+    width: 100%;
+    top: auto;
+    bottom: 60px;
+    height: 70vh;
+    border-radius: var(--r-2xl) var(--r-2xl) 0 0;
+    border-left: none;
+    border-top: 1px solid var(--border);
+    transform: translateY(100%);
+    box-shadow: 0 -8px 32px rgba(62,43,46,0.12);  }
+
+  .detail-panel.open {
+    transform: translateY(0);
+  }
+  
+  .detail-panel::before {
+    content: '';
+    display: block;
+    width: 36px;
+    height: 4px;
+    background: var(--border-strong);
+    border-radius: 2px;
+    margin: 10px auto -2px;
+    flex-shrink: 0;
+  }
+  
+  .floor-tabs { display: none; }
+  
+  .floor-tabs-mobile {
+    display: flex !important;
+  }
+  
+  .building-selector span { display: none; }
+}
+
+.floor-tabs-mobile {
+  display: none;
+  position: absolute;
+  bottom: 76px;
+  right: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-xl);
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(62,43,46,0.12);
+  z-index: 150;
+  flex-direction: column;
+}
+
+.floor-tab-mobile {
+  padding: 10px 16px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  font-family: 'Golos Text', sans-serif;
+  text-align: center;
+  transition: var(--transition);
+}
+
+.floor-tab-mobile:last-child { border-bottom: none; }
+.floor-tab-mobile.active { color: var(--brand-brown); background: var(--surface-2); }
+
+/* Inactive rooms visual treatment */
+.room-inactive-overlay {
+  opacity: 0.55;
+}
+
+/* ===== THEME TOGGLE ===== */
+.theme-toggle {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(235,229,217,0.15);
+  background: rgba(235,229,217,0.07);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  transition: var(--transition);
+  flex-shrink: 0;
+  margin-left: 4px;
+}
+
+.theme-toggle:hover {
+  background: rgba(235,229,217,0.14);
+}
+
+/* ===== CALENDAR POPUP ===== */
+.date-display {
+  flex: 1;
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: var(--r-sm);
+  transition: var(--transition);
+}
+
+.date-display:hover {
+  background: var(--surface-2);
+}
+
+.calendar-popup {
+  border-bottom: 1px solid var(--border);
+  padding: 10px 12px 12px;
+  flex-shrink: 0;
+  background: var(--surface);
+}
+
+.cal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.cal-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  text-transform: capitalize;
+}
+
+.cal-nav {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  cursor: pointer;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition);
+}
+
+.cal-nav:hover { background: var(--surface-3); }
+
+.cal-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  margin-bottom: 4px;
+}
+
+.cal-weekdays span {
+  font-size: 0.6rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  padding: 2px 0;
+}
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.cal-day {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  font-weight: 500;
+  border-radius: 50%;
+  cursor: pointer;
+  color: var(--text-primary);
+  transition: var(--transition);
+}
+
+.cal-day:hover { background: var(--surface-2); }
+
+.cal-day.today {
+  background: var(--surface-2);
+  color: var(--brand-brown);
+  font-weight: 700;
+  border: 1px solid var(--border-strong);
+}
+
+[data-theme="dark"] .cal-day.today {
+  color: var(--brand-beige);
+}
+
+.cal-day.selected {
+  background: var(--brand-brown);
+  color: var(--brand-beige);
+  font-weight: 700;
+}
+
+[data-theme="dark"] .cal-day.selected {
+  background: #8B6E5C;
+  color: #EDE8DF;
+}
+
+.cal-day.other-month { opacity: 0.3; }
+.cal-day.weekend { color: var(--type-exam); }
+.cal-day.selected.weekend { color: var(--brand-beige); }
+.cal-day:empty { pointer-events: none; }
+
+/* ===== DARK MODE MAP LABELS ===== */
+[data-theme="dark"] .room-label-text { fill: #D4CCB8; }
+[data-theme="dark"] .room-label-text.inactive-text { fill: #6E6055; }
+
+/* ===== DETAIL PANEL shadow in dark mode ===== */
+[data-theme="dark"] .detail-panel {
+  box-shadow: -8px 0 32px rgba(0,0,0,0.5);
+}
+
+@media (max-width: 768px) {
+  [data-theme="dark"] .detail-panel {
+    box-shadow: 0 -8px 32px rgba(0,0,0,0.5);
+  }
+}
+
+/* ===== LESSON ITEM dark mode refinements ===== */
+[data-theme="dark"] .lesson-item {
+  background: var(--surface-2);
+  border-color: var(--border);
+}
+
+/* ===== SEARCH INPUT dark mode ===== */
+[data-theme="dark"] .search-input {
+  background: var(--surface-2);
+  color: var(--text-primary);
+  border-color: var(--border);
+}
+
+[data-theme="dark"] .search-input:focus {
+  border-color: #8B6E5C;
+  box-shadow: 0 0 0 3px rgba(139,110,92,0.15);
+}
+
+/* ===== BADGE NOW dark mode ===== */
+[data-theme="dark"] .badge-now {
+  background: #8B6E5C;
+  color: #EDE8DF;
+}
+[data-theme="dark"] .badge-ending {
+  background: rgba(251,191,36,0.2);
+  color: #FCD34D;
+}
+
+/* ===== FLOOR TABS MOBILE dark mode ===== */
+[data-theme="dark"] .floor-tabs-mobile {
+  background: var(--surface);
+  border-color: var(--border-strong);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+}
+
+/* ===== DROPDOWN dark mode ===== */
+[data-theme="dark"] .search-dropdown {
+  background: var(--surface);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-dropdown);
+}
+
+</style>
 </head>
 <body>
-<div class="app-container">
-    <header class="header">
-        <div class="header-top">
-            <div class="logo-section">
-                <div class="logo-icon">🏛️</div>
-                <div class="logo-text">
-                    <h1>Расписание аудиторий</h1>
-                    <div class="subtitle">Мининский университет • 7-й учебный корпус</div>
-                </div>
-            </div>
-            <div class="header-badge"><span class="live-dot"></span> Синхронизация в реальном времени</div>
-        </div>
-        <div class="header-info">
-            <span>📍 ул. Челюскинцев, д. 9</span><span class="sep"></span>
-            <span>🕐 <span id="current-time">--:--</span></span><span class="sep"></span>
-            <span>📅 <span id="current-date">--.--.----</span></span>
-        </div>
-    </header>
 
-    <div class="status-bar-container">
-        <div id="status-bar" class="status-bar loading">
-            <span class="status-icon">🔄</span>
-            <div class="status-text"><div class="main-text">Загрузка данных...</div><div class="sub-text">Получение расписания с сервера</div></div>
-            <div class="status-right"><div class="couple-num">—</div><div class="couple-label">пара</div></div>
-        </div>
+<!-- HEADER -->
+<header class="header">
+  <div class="logo-block">
+    <svg class="logo-icon-svg" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect width="30" height="30" rx="6" fill="rgba(235,229,217,0.12)"/>
+      <path d="M15 4L18 10H22L19 14L20 20L15 17L10 20L11 14L8 10H12L15 4Z" fill="#EBE5D9" opacity="0.9"/>
+    </svg>
+    <div class="logo-text">
+      <span class="logo-title">Мининский</span>
+      <span class="logo-sub">ул. Челюскинцев, 9</span>
+    </div>
+  </div>
+
+  <div class="header-divider"></div>
+
+  <div class="header-meta">
+    <span class="header-time" id="headerTime">--:--</span>
+    <span class="date-label" id="headerDate">--.--.----</span>
+  </div>
+
+  <div class="header-spacer"></div>
+
+  <div class="building-selector">
+    <span>7-й корпус</span>
+    <div class="arrow">▾</div>
+  </div>
+
+  <div class="floor-tabs" id="floorTabs">
+    <button class="floor-tab" data-floor="1" onclick="switchFloor(1)">1 этаж</button>
+    <button class="floor-tab active" data-floor="2" onclick="switchFloor(2)">2 этаж</button>
+    <button class="floor-tab" data-floor="3" onclick="switchFloor(3)" disabled style="opacity:0.35;cursor:default;">3 этаж</button>
+  </div>
+
+  <!-- Theme toggle -->
+  <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Сменить тему">
+    <span id="themeIcon">🌙</span>
+  </button>
+</header>
+
+<!-- MAIN -->
+<div class="main-layout">
+  
+  <!-- MAP AREA -->
+  <div class="map-area" id="mapArea">
+    
+    <div class="map-no-room" id="mapNoRoomHint">Нажмите на аудиторию чтобы увидеть расписание</div>
+
+    <div class="map-wrapper" id="mapWrapper">
+      <!-- SVG will be injected here -->
     </div>
 
-    <div class="controls-panel">
-        <div class="controls-row top">
-            <input type="text" class="search-input" id="searchInput" placeholder="🔍 Поиск аудитории..." oninput="renderRoomGrid()">
-            <div class="date-picker-group">
-                <button class="date-nav-btn" onclick="shiftDate(-1)">←</button>
-                <input type="date" class="date-input" id="datePicker" onchange="onDateChange()">
-                <button class="date-nav-btn" onclick="shiftDate(1)">→</button>
-                <button class="today-btn" onclick="goToday()">Сегодня</button>
-            </div>
-        </div>
-        <div class="category-tabs">
-            <button class="category-tab" onclick="toggleCategory('all')" data-cat="all">Все</button>
-            <button class="category-tab" onclick="toggleCategory('numeric')" data-cat="numeric">🔢 Аудитории</button>
-            <button class="category-tab" onclick="toggleCategory('tsupk')" data-cat="tsupk">ТУПК</button>
-            <button class="category-tab" onclick="toggleCategory('tsno')" data-cat="tsno">ЦНО</button>
-            <button class="category-tab" onclick="toggleCategory('kvant')" data-cat="kvant">Кванториум</button>
-            <button class="category-tab" onclick="toggleCategory('other')" data-cat="other">Прочее</button>
-        </div>
-        <div class="legend-row">
-            <span style="opacity:0.4;">Типы:</span>
-            <span><span class="legend-square" style="background:var(--type-lecture)"></span>Лекция</span>
-            <span><span class="legend-square" style="background:var(--type-practice)"></span>Практика</span>
-            <span><span class="legend-square" style="background:var(--type-lab)"></span>Лаб.</span>
-            <span><span class="legend-square" style="background:var(--type-ksr)"></span>КСР</span>
-            <span><span class="legend-square" style="background:var(--type-exam)"></span>Экзамен</span>
-            <span><span class="legend-square" style="background:var(--type-other)"></span>Прочее</span>
-        </div>
+    <div class="map-loading" id="mapLoading">
+      <div class="spinner"></div>
     </div>
 
-    <div class="room-section">
-        <div class="section-label"><span id="sectionTitle"></span><span id="roomCount"></span></div>
-        <div class="room-grid" id="roomGrid"></div>
+  </div>
+
+  <!-- DETAIL PANEL -->
+  <div class="detail-panel" id="detailPanel">
+    
+    <div class="detail-header" style="position:relative;">
+      <div class="detail-room-name" id="detailRoomName">—</div>
+      <div class="detail-status-chip chip-unknown" id="detailStatusChip">Загрузка...</div>
+      <button class="detail-close" onclick="closeDetail()">✕</button>
     </div>
 
-    <div class="main-content">
-        <div class="schedule-column">
-            <div class="column-header"><h2>📅 <span id="day1-label">Сегодня</span></h2><span class="date" id="date-day1">--.--.----</span></div>
-            <div class="schedule-list" id="list-day1"><div class="empty-state"><div class="empty-icon">👆</div><h3>Выберите аудиторию</h3><p>Нажмите на аудиторию выше</p></div></div>
-        </div>
-        <div class="schedule-column">
-            <div class="column-header"><h2>📅 <span id="day2-label">Завтра</span></h2><span class="date" id="date-day2">--.--.----</span></div>
-            <div class="schedule-list" id="list-day2"><div class="empty-state"><div class="empty-icon">👆</div><h3>Выберите аудиторию</h3><p>Нажмите на аудиторию выше</p></div></div>
-        </div>
+    <div class="detail-date-nav">
+      <button class="date-nav-btn-sm" onclick="shiftDate(-1)" title="Предыдущий день">←</button>
+      <div class="date-display" id="dateDisplay" onclick="toggleCalendar()" title="Выбрать дату">—</div>
+      <button class="date-nav-btn-sm" onclick="shiftDate(1)" title="Следующий день">→</button>
+      <button class="today-btn-sm" onclick="goToday()">Сегодня</button>
     </div>
 
-    <footer class="footer">
-        <div>© 2026 Мининский университет • <a href="https://ya.mininuniver.ru" target="_blank">ya.mininuniver.ru</a></div>
-        <div class="authors">Разработчики:<span class="dot-sep"></span>Козловская О. М.<span class="dot-sep"></span>Корионова Ю. П.<span class="dot-sep"></span>ПИМ-25-1</div>
-    </footer>
+    <!-- Встроенный календарь -->
+    <div class="calendar-popup" id="calendarPopup" style="display:none;">
+      <div class="cal-header">
+        <button class="cal-nav" onclick="calShiftMonth(-1)">‹</button>
+        <span class="cal-title" id="calTitle"></span>
+        <button class="cal-nav" onclick="calShiftMonth(1)">›</button>
+      </div>
+      <div class="cal-weekdays">
+        <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+    </div>
+
+    <div class="type-legend-strip">
+      <div class="type-legend-item"><div class="type-legend-sq" style="background:var(--type-lecture)"></div>Лекция</div>
+      <div class="type-legend-item"><div class="type-legend-sq" style="background:var(--type-practice)"></div>Практика</div>
+      <div class="type-legend-item"><div class="type-legend-sq" style="background:var(--type-lab)"></div>Лаб.</div>
+      <div class="type-legend-item"><div class="type-legend-sq" style="background:var(--type-ksr)"></div>КСР</div>
+      <div class="type-legend-item"><div class="type-legend-sq" style="background:var(--type-exam)"></div>Экзамен</div>
+    </div>
+
+    <div class="detail-schedule" id="detailSchedule">
+      <div class="empty-state-detail">
+        <div class="empty-icon">📋</div>
+        <h3>Нет данных</h3>
+        <p>Расписание загружается</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Mobile floor switcher -->
+  <div class="floor-tabs-mobile" id="floorTabsMobile">
+    <button class="floor-tab-mobile" data-floor="1" onclick="switchFloor(1)">1 этаж</button>
+    <button class="floor-tab-mobile active" data-floor="2" onclick="switchFloor(2)">2 этаж</button>
+  </div>
+
 </div>
 
+<!-- BOTTOM SEARCH BAR -->
+<div class="bottom-bar">
+  <div class="search-wrap" id="searchWrap">
+    <span class="search-icon">🔍</span>
+    <input type="text" class="search-input" id="searchInput" 
+           placeholder="Найти аудиторию..." 
+           autocomplete="off"
+           oninput="onSearchInput(this.value)"
+           onfocus="showDropdown()"
+           onblur="hideDropdownDelayed()">
+    <div class="search-dropdown" id="searchDropdown" style="display:none;"></div>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot dot-free"></div>Свободна</div>
+    <div class="legend-item"><div class="legend-dot dot-busy"></div>Занята</div>
+    <div class="legend-item"><div class="legend-dot dot-ending"></div>Заканчивается</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
 <script>
-// ==================== СОСТОЯНИЕ ====================
-let currentRoom = null;
-let allRooms = [];
-let refreshInterval = null;
-let clockInterval = null;
-let isRefreshing = false;
-let activeCategories = new Set();
-let selectedDate = new Date();
-
-// ==================== КОНСТАНТЫ ====================
+// ==================== КОНФИГУРАЦИЯ ====================
+const API = 'https://schedule-api-myayach.amvera.io';
 const COUPLE_TIMES = {
-    1: { start: '08:30', end: '10:00' },
-    2: { start: '10:10', end: '11:40' },
-    3: { start: '12:00', end: '13:30' },
-    4: { start: '13:40', end: '15:10' },
-    5: { start: '15:30', end: '17:00' },
-    6: { start: '17:10', end: '18:40' },
-    7: { start: '18:50', end: '20:20' }
+  1:{start:'08:30',end:'10:00'},2:{start:'10:10',end:'11:40'},
+  3:{start:'12:00',end:'13:30'},4:{start:'13:40',end:'15:10'},
+  5:{start:'15:30',end:'17:00'},6:{start:'17:10',end:'18:40'},
+  7:{start:'18:50',end:'20:20'}
 };
+const TYPE_MAP = {'лек':'lecture','прак':'practice','практич':'practice','лаб':'lab','кср':'ksr','экзамен':'exam'};
+const TYPE_LABELS = {lecture:'Лекция',practice:'Практика',lab:'Лаб.',ksr:'КСР',exam:'Экзамен'};
 
-const TYPE_MAP = { 'лек': 'lecture', 'прак': 'practice', 'практич': 'practice', 'лаб': 'lab', 'кср': 'ksr', 'экзамен': 'exam' };
-const TYPE_LABELS = { 'lecture': 'Лекция', 'practice': 'Практика', 'lab': 'Лаб.', 'ksr': 'КСР', 'exam': 'Экзамен' };
-const CATEGORY_TITLES = { 'all': 'Все аудитории', 'numeric': 'Аудитории', 'tsupk': 'ТУПК', 'tsno': 'ЦНО', 'kvant': 'Кванториум', 'other': 'Прочие помещения' };
+// Комнаты которые есть в базе (кликабельны)
+const KNOWN_ROOMS_2 = new Set(['206','207','209','210','213','216','217','218','220','221','222','233','234','235','236','238','239','242','243','Чит.зал','Польз.цент']);
+const KNOWN_ROOMS_1 = new Set(['100','101','103']);
 
-function getCoupleNumber(timeStr) {
-    const startTime = (timeStr || '').split(' - ')[0]?.trim();
-    for (let [num, t] of Object.entries(COUPLE_TIMES)) { if (t.start === startTime) return parseInt(num); }
-    return null;
+// ==================== СОСТОЯНИЕ ====================
+let allRooms = [];
+let currentFloor = 2;
+let selectedRoom = null;
+let selectedDate = new Date();
+let scheduleCache = {}; // key: room_dateISO
+let colorCache = {};    // key: room_dateISO => status
+let refreshTimer = null;
+let isLoadingDetail = false;
+let calendarMonth = null; // {year, month}
+let calendarOpen = false;
+
+// ==================== ТЕМА ====================
+function initTheme() {
+  const saved = localStorage.getItem('theme') || 'light';
+  document.documentElement.setAttribute('data-theme', saved);
+  document.getElementById('themeIcon').textContent = saved === 'dark' ? '☀️' : '🌙';
 }
 
-function getCoupleType(subject) {
-    const s = (subject || '').toLowerCase();
-    for (let [key, type] of Object.entries(TYPE_MAP)) { if (s.includes(key)) return type; }
-    return 'other';
+function toggleTheme() {
+  const current = document.documentElement.getAttribute('data-theme') || 'light';
+  const next = current === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem('theme', next);
+  document.getElementById('themeIcon').textContent = next === 'dark' ? '☀️' : '🌙';
 }
 
-function getCoupleLabel(subject) { const type = getCoupleType(subject); return TYPE_LABELS[type] || ''; }
+// ==================== SVG КАРТЫ ====================
+const FLOOR2_SVG = `<svg viewBox="0 0 890 704" fill="none" xmlns="http://www.w3.org/2000/svg" class="floor-map" id="svgMap">
+<path d="M9 482.261V261.261H151V482.261H395V133.261H106V0L890 1.46627e-05L889 133.261H555L557 482.261H564V703.261H0V482.261H9Z" fill="#C5BDB5"/>
+<rect x="501.5" y="606.761" width="61" height="95" class="room-inactive-overlay" fill="#D8D2CA"/>
+<rect x="387.5" y="606.761" width="113" height="95" id="mr-213" class="room-clickable room-fill-unknown" fill="#E8E2D9"/>
+<rect x="335.5" y="606.761" width="51" height="95" class="room-inactive-overlay" fill="#D8D2CA"/>
+<rect x="238.5" y="606.761" width="96" height="95" id="mr-209" class="room-clickable room-fill-unknown" fill="#E8E2D9"/>
+<rect x="186.5" y="606.761" width="51" height="95" class="room-inactive-overlay" fill="#D8D2CA"/>
+<rect x="89.5" y="606.761" width="95" height="95" id="mr-207" class="room-clickable room-fill-unknown" fill="#E8E2D9"/>
+<rect x="1.5" y="606.761" width="87" height="95" id="mr-206" class="room-clickable room-fill-unknown" fill="#E8E2D9"/>
+<rect x="359.5" y="483.761" width="80" height="86" class="room-inactive-overlay" fill="#D8D2CA"/>
+<rect x="291.5" y="483.761" width="67" height="86" class="room-inactive-overlay" fill="#D8D2CA"/>
+<rect x="186.5" y="483.761" width="104" height="86" id="mr-210" class="room-clickable room-fill-unknown" fill="#E8E2D9"/>
+<rect x="107.5" y="483.761" width="77" height="86" class="room-inactive-overlay" fill="#D8D2CA"/>
+<rect x="1.5" y="527.761" width="69" height="43" class="room-inactive-overlay" fill="#D8D2CA"/>
+<rect x="103.5" y="343.761" width="46" height="139" class="room-inactive-overlay" fill="#D8D2CA"/>
+<rect x="1.5" y="483.761" width="69" height="43" class="room-inactive-overlay" fill="#D8D2CA"/>
+<rect x="10.5" y="343.761" width="60" height="139" class="room-inactive-overlay" fill="#D8D2CA"/>
+<rect x="10.5" y="281.761" width="139" height="61" id="mr-Чит.зал" class="room-clickable room-fill-unknown" fill="#E8E2D9"/>
+<rect x="484.5" y="527.761" width="78" height="43" class="room-inactive-overlay" fill="#D8D2CA"/>
+<rect x="484.5" y="483.761" width="78" height="43" id="mr-216" class="room-clickable room-fill-unknown" fill="#E8E2D9"/>
+<rect x="396.5" y="360.761" width="52" height="122" id="mr-217" class="room-clickable room-fill-unknown" fill="#E8E2D9"/>
+<rect x="484.5" y="360.761" width="70" height="122" id="mr-218" class="room-clickable room-fill-unknown" fill="#E8E2D9"/>
+<rect x="484.5" y="264.761" width="69" height="95" id="mr-220" class="room-clickable room-fill-unknown" fill="#E8E2D9"/>
+<rect x="484.5" y="211.761" width="69" height="52" id="mr-221" class="room-clickable room-fill-unknown" fill="#E8E2D9"/>
+<rect x="396.5" y="264.761" width="52" height="60" class="room-inactive-overlay" fill="#D8D2CA"/>
+<rect x="396.5" y="211.761" width="52" height="52" id="mr-222" class="room-clickable room-fill-unknown" fill="#E8E2D9"/>
+<rect x="396.5" y="132.761" width="52" height="61" class="room-inactive-overlay" fill="#D8D2CA"/>
+<rect x="484.5" y="132.761" width="69" height="60" class="room-inactive-overlay" fill="#D8D2CA"/>
+<rect x="107.5" y="1.76093" width="341" height="130" class="room-inactive-overlay" fill="#D8D2CA"/>
+<rect x="449.5" y="1.76093" width="51" height="51" class="room-inactive-overlay" fill="#D8D2CA"/>
+<rect x="501.5" y="1.76093" width="52" height="51" class="room-inactive-overlay" fill="#D8D2CA"/>
+<rect x="554.5" y="1.76093" width="43" height="51" id="mr-233" class="room-clickable room-fill-unknown" fill="#E8E2D9"/>
+<rect x="598.5" y="1.76093" width="78" height="51" id="mr-234" class="room-clickable room-fill-unknown" fill="#E8E2D9"/>
+<rect x="677.5" y="1.76093" width="34" height="51" id="mr-235" class="room-clickable room-fill-unknown" fill="#E8E2D9"/>
+<rect x="712.5" y="1.76093" width="87" height="51" id="mr-236" class="room-clickable room-fill-unknown" fill="#E8E2D9"/>
+<rect x="800.5" y="1.76093" width="88" height="51" class="room-inactive-overlay" fill="#D8D2CA"/>
+<rect x="501.5" y="88.7609" width="26" height="43" class="room-inactive-overlay" fill="#D8D2CA"/>
+<rect x="528.5" y="88.7609" width="25" height="43" class="room-inactive-overlay" fill="#D8D2CA"/>
+<rect x="554.5" y="88.7609" width="34" height="43" class="room-inactive-overlay" fill="#D8D2CA"/>
+<rect x="589.5" y="88.7609" width="52" height="43" id="mr-242" class="room-clickable room-fill-unknown" fill="#E8E2D9"/>
+<rect x="642.5" y="88.7609" width="34" height="43" class="room-inactive-overlay" fill="#D8D2CA"/>
+<rect x="677.5" y="88.7609" width="43" height="43" class="room-inactive-overlay" fill="#D8D2CA"/>
+<rect x="721.5" y="88.7609" width="42" height="43" id="mr-239" class="room-clickable room-fill-unknown" fill="#E8E2D9"/>
+<rect x="765.5" y="88.7609" width="33" height="43" class="room-inactive-overlay" fill="#D8D2CA"/>
+<rect x="800.5" y="97.7609" width="87" height="34" class="room-inactive-overlay" fill="#D8D2CA"/>
 
-function formatDateISO(date) {
-    const y = date.getFullYear();
-    const m = String(date.getMonth() + 1).padStart(2, '0');
-    const d = String(date.getDate()).padStart(2, '0');
-    return `${y}-${m}-${d}`;
+<!-- Labels for clickable rooms -->
+<text x="433" y="653" class="room-label-text" id="lbl-213">213</text>
+<text x="286.5" y="653" class="room-label-text" id="lbl-209">209</text>
+<text x="137" y="653" class="room-label-text" id="lbl-207">207</text>
+<text x="45" y="653" class="room-label-text" id="lbl-206">206</text>
+<text x="238.5" y="525" class="room-label-text" id="lbl-210">210</text>
+<text x="80" y="312" class="room-label-text" id="lbl-Чит.зал" font-size="7">Чит.зал</text>
+<text x="523.5" y="499" class="room-label-text" id="lbl-216">216</text>
+<text x="422.5" y="421" class="room-label-text" id="lbl-217">217</text>
+<text x="519.5" y="421" class="room-label-text" id="lbl-218">218</text>
+<text x="519" y="311" class="room-label-text" id="lbl-220">220</text>
+<text x="519" y="237" class="room-label-text" id="lbl-221">221</text>
+<text x="422.5" y="237" class="room-label-text" id="lbl-222">222</text>
+<text x="576" y="27" class="room-label-text" id="lbl-233">233</text>
+<text x="637.5" y="27" class="room-label-text" id="lbl-234">234</text>
+<text x="694.5" y="27" class="room-label-text" id="lbl-235">235</text>
+<text x="756" y="27" class="room-label-text" id="lbl-236">236</text>
+<text x="615.5" y="110" class="room-label-text" id="lbl-242">242</text>
+<text x="742.5" y="110" class="room-label-text" id="lbl-239">239</text>
+
+<!-- Labels for inactive rooms (ladders, etc.) -->
+<text x="245" y="530" class="room-label-text inactive-text" font-size="7" opacity="0.5">Лестн.</text>
+<text x="147" y="527" class="room-label-text inactive-text" font-size="7" opacity="0.5">Лестн.</text>
+<text x="399.5" y="528" class="room-label-text inactive-text" font-size="7" opacity="0.5">Лестн.</text>
+<text x="136" y="653" class="room-label-text inactive-text" font-size="6" opacity="0.4">208</text>
+<text x="362" y="653" class="room-label-text inactive-text" font-size="6" opacity="0.4">212</text>
+<text x="532" y="653" class="room-label-text inactive-text" font-size="6" opacity="0.4">214</text>
+</svg>`;
+
+const FLOOR1_SVG = `<svg viewBox="0 0 901 713" fill="none" xmlns="http://www.w3.org/2000/svg" class="floor-map" id="svgMap">
+<path d="M154 265H9.00001V488H0V713H571V488H564V271.5V266H563L562 136H900L901 0H106V136H399V488H154V265Z" fill="#C5BDB5"/>
+<rect x="11.5" y="286.5" width="140" height="142" class="room-inactive-overlay" fill="#D8D2CA"/>
+<rect x="11.5" y="430.5" width="49" height="58" class="room-inactive-overlay" fill="#D8D2CA"/>
+<rect x="101.5" y="430.5" width="50" height="58" class="room-inactive-overlay" fill="#D8D2CA"/>
+<rect x="2.5" y="490.5" width="58" height="43" class="room-inactive-overlay" fill="#D8D2CA"/>
+<rect x="2.5" y="534.5" width="58" height="43" class="room-inactive-overlay" fill="#D8D2CA"/>
+<rect x="37.5" y="623.5" width="34" height="87" class="room-inactive-overlay" fill="#D8D2CA"/>
+<rect x="99.5" y="623.5" width="88" height="87" class="room-inactive-overlay" fill="#D8D2CA"/>
+<rect x="215.5" y="623.5" width="51" height="87" class="room-inactive-overlay" fill="#D8D2CA"/>
+<rect x="188.5" y="676.5" width="25" height="34" class="room-inactive-overlay" fill="#D8D2CA"/>
+<rect x="313.5" y="623.5" width="131" height="87" class="room-inactive-overlay" fill="#D8D2CA"/>
+<rect x="446.5" y="623.5" width="122" height="87" class="room-inactive-overlay" fill="#D8D2CA"/>
+<rect x="497.5" y="490.5" width="71" height="37" class="room-inactive-overlay" fill="#D8D2CA"/>
+<path d="M520.5 547.5V529.5H568.5V568.5H499.5V547.5H520.5Z" class="room-inactive-overlay" fill="#D8D2CA"/>
+<rect x="101.5" y="490.5" width="85" height="87" class="room-inactive-overlay" fill="#D8D2CA"/>
+<rect x="364.5" y="490.5" width="78" height="82" class="room-inactive-overlay" fill="#D8D2CA"/>
+<rect x="401.5" y="341.5" width="160" height="147" class="room-inactive-overlay" fill="#D8D2CA"/>
+<rect x="401.5" y="268.5" width="160" height="71" class="room-inactive-overlay" fill="#D8D2CA"/>
+<rect x="508.5" y="135.5" width="51" height="44" class="room-inactive-overlay" fill="#D8D2CA"/>
+<rect x="812.5" y="82.5" width="33" height="51" class="room-inactive-overlay" fill="#D8D2CA"/>
+<rect x="848.5" y="82.5" width="49" height="51" class="room-inactive-overlay" fill="#D8D2CA"/>
+<rect x="526.5" y="2.5" width="273" height="51" class="room-inactive-overlay" fill="#D8D2CA"/>
+<rect x="481.5" y="2.5" width="43" height="51" class="room-inactive-overlay" fill="#D8D2CA"/>
+<rect x="437.5" y="2.5" width="42" height="51" class="room-inactive-overlay" fill="#D8D2CA"/>
+<rect x="366.5" y="2.5" width="69" height="51" class="room-inactive-overlay" fill="#D8D2CA"/>
+<rect x="295.5" y="2.5" width="69" height="51" class="room-inactive-overlay" fill="#D8D2CA"/>
+<rect x="259.5" y="2.5" width="34" height="51" class="room-inactive-overlay" fill="#D8D2CA"/>
+<rect x="224.5" y="2.5" width="33" height="51" class="room-inactive-overlay" fill="#D8D2CA"/>
+<rect x="108.5" y="2.5" width="114" height="51" id="mr-100" class="room-clickable room-fill-unknown" fill="#E8E2D9"/>
+<rect x="108.5" y="82.5" width="34" height="51" class="room-inactive-overlay" fill="#D8D2CA"/>
+<rect x="144.5" y="82.5" width="78" height="51" id="mr-101" class="room-clickable room-fill-unknown" fill="#E8E2D9"/>
+<rect x="224.5" y="82.5" width="33" height="51" class="room-inactive-overlay" fill="#D8D2CA"/>
+<rect x="339.5" y="82.5" width="60" height="51" id="mr-103" class="room-clickable room-fill-unknown" fill="#E8E2D9"/>
+<rect x="401.5" y="82.5" width="34" height="51" class="room-inactive-overlay" fill="#D8D2CA"/>
+<rect x="437.5" y="82.5" width="25" height="51" class="room-inactive-overlay" fill="#D8D2CA"/>
+
+<!-- Labels for clickable rooms -->
+<text x="165.5" y="27" class="room-label-text" id="lbl-100">100</text>
+<text x="183.5" y="108" class="room-label-text" id="lbl-101">101</text>
+<text x="369.5" y="108" class="room-label-text" id="lbl-103">103</text>
+
+<!-- Inactive labels -->
+<text x="81.5" y="357" class="room-label-text inactive-text" font-size="6" opacity="0.4">Б-ка</text>
+<text x="40.5" y="667" class="room-label-text inactive-text" font-size="6" opacity="0.4">Гард.</text>
+</svg>`;
+
+// ==================== ВСПОМОГАТЕЛЬНЫЕ ====================
+function fmt(date){const y=date.getFullYear(),m=String(date.getMonth()+1).padStart(2,'0'),d=String(date.getDate()).padStart(2,'0');return `${y}-${m}-${d}`;}
+function fmtDMY(date){return date.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric'});}
+
+function getCoupleType(subject){
+  const s=(subject||'').toLowerCase();
+  for(const[k,t] of Object.entries(TYPE_MAP)){if(s.includes(k))return t;}
+  return 'other';
 }
 
-function formatDateDMY(date) { return date.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' }); }
+function getCoupleNum(start){
+  for(const[n,t] of Object.entries(COUPLE_TIMES)){if(t.start===start)return parseInt(n);}
+  return null;
+}
 
-function getRoomCategory(room) {
-    const upper = room.toUpperCase();
-    if (/^\d+$/.test(room)) return 'numeric';
-    if (upper.includes('ТУПК')) return 'tsupk';
-    if (upper.includes('ЦНО')) return 'tsno';
-    if (upper.includes('КВАНТ')) return 'kvant';
-    return 'other';
+async function fetchAPI(url,retries=3){
+  for(let i=0;i<retries;i++){
+    try{
+      const r=await fetch(url);
+      if(!r.ok)throw new Error(`HTTP ${r.status}`);
+      return await r.json();
+    }catch(e){
+      if(i===retries-1)throw e;
+      await new Promise(r=>setTimeout(r,800*(i+1)));
+    }
+  }
+}
+
+function esc(t){if(!t)return '—';const d=document.createElement('div');d.textContent=t;return d.innerHTML;}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// ==================== ЧАСЫ ====================
+function updateClock(){
+  const now=new Date();
+  document.getElementById('headerTime').textContent=now.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+  document.getElementById('headerDate').textContent=fmtDMY(now);
+}
+
+// ==================== ЭТАЖИ ====================
+function switchFloor(floor){
+  currentFloor=floor;
+  document.querySelectorAll('.floor-tab,.floor-tab-mobile').forEach(b=>{
+    b.classList.toggle('active',parseInt(b.dataset.floor)===floor);
+  });
+  renderMap();
+  // Update colors after render
+  setTimeout(()=>updateAllMapColors(),100);
+}
+
+function renderMap(){
+  const w=document.getElementById('mapWrapper');
+  w.innerHTML = currentFloor===2 ? FLOOR2_SVG : FLOOR1_SVG;
+  attachMapEvents();
+}
+
+function attachMapEvents(){
+  const rooms=document.querySelectorAll('.room-clickable');
+  rooms.forEach(el=>{
+    const roomId=el.id?.replace('mr-','');
+    if(!roomId) return;
+    el.addEventListener('click',()=>onRoomClick(roomId));
+    el.style.cursor='pointer';
+  });
+}
+
+// ==================== КЛИК ПО КОМНАТЕ ====================
+async function onRoomClick(room){
+  if(room===selectedRoom) return;
+  selectedRoom=room;
+
+  // Highlight selected on map
+  document.querySelectorAll('.room-clickable').forEach(el=>{
+    el.classList.remove('selected');
+    if(el.id===`mr-${room}`) el.classList.add('selected');
+  });
+
+  // Show panel
+  document.getElementById('detailPanel').classList.add('open');
+  document.getElementById('mapNoRoomHint').style.display='none';
+  
+  // Set room name
+  document.getElementById('detailRoomName').textContent=`Ауд. ${room}`;
+  document.getElementById('detailStatusChip').className='detail-status-chip chip-unknown';
+  document.getElementById('detailStatusChip').textContent='Загрузка...';
+  
+  // Close calendar if open
+  document.getElementById('calendarPopup').style.display='none';
+  calendarOpen=false;
+
+  await loadRoomSchedule();
+}
+
+function closeDetail(){
+  document.getElementById('detailPanel').classList.remove('open');
+  document.querySelectorAll('.room-clickable').forEach(el=>el.classList.remove('selected'));
+  selectedRoom=null;
+  document.getElementById('mapNoRoomHint').style.display='';
+}
+
+// ==================== РАСПИСАНИЕ ====================
+async function loadRoomSchedule(){
+  if(!selectedRoom) return;
+  isLoadingDetail=true;
+  
+  const targetDate = new Date(selectedDate);
+  const cacheKey=`${selectedRoom}_${fmt(targetDate)}`;
+  
+  // Update date display
+  const now=new Date();
+  const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const sel=new Date(targetDate.getFullYear(),targetDate.getMonth(),targetDate.getDate());
+  const diff=Math.round((sel-today)/(1000*60*60*24));
+  let label='';
+  if(diff===0) label='Сегодня, ';
+  else if(diff===1) label='Завтра, ';
+  else if(diff===-1) label='Вчера, ';
+  document.getElementById('dateDisplay').textContent=label+fmtDMY(targetDate);
+  
+  let schedule=scheduleCache[cacheKey];
+  if(!schedule){
+    document.getElementById('detailSchedule').innerHTML=`<div class="empty-state-detail"><div class="spinner" style="margin:0 auto 16px"></div><h3>Загружаем расписание</h3></div>`;
+    try{
+      const nextDate=new Date(targetDate);nextDate.setDate(nextDate.getDate()+1);
+      const data=await fetchAPI(`${API}/api/debug/${encodeURIComponent(selectedRoom)}?date=${fmt(targetDate)}`);
+      scheduleCache[`${selectedRoom}_${fmt(targetDate)}`]=data.today_schedule||[];
+      scheduleCache[`${selectedRoom}_${fmt(nextDate)}`]=data.tomorrow_schedule||[];
+      schedule=scheduleCache[cacheKey]||[];
+    }catch(e){
+      document.getElementById('detailSchedule').innerHTML=`<div class="empty-state-detail"><div class="empty-icon">⚠️</div><h3>Ошибка загрузки</h3><p>${esc(e.message)}</p></div>`;
+      isLoadingDetail=false;
+      return;
+    }
+  }
+  
+  renderSchedule(schedule, diff===0);
+  isLoadingDetail=false;
+}
+
+function renderSchedule(schedule, isToday){
+  if(!schedule||schedule.length===0){
+    document.getElementById('detailSchedule').innerHTML=`<div class="empty-state-detail"><div class="empty-icon">📭</div><h3>Нет занятий</h3><p>Аудитория свободна весь день</p></div>`;
+    updateStatusChip(null,false,schedule);
+    return;
+  }
+  
+  const now=new Date();
+  let currentLesson=null;
+  
+  const items=schedule.map(lesson=>{
+    let isNow=false,isEnding=false,isPast=false;
+    
+    if(isToday){
+      const[sh,sm]=lesson.start.split(':').map(Number);
+      const[eh,em]=lesson.end.split(':').map(Number);
+      const start=new Date(now.getFullYear(),now.getMonth(),now.getDate(),sh,sm);
+      const end=new Date(now.getFullYear(),now.getMonth(),now.getDate(),eh,em);
+      if(now>end) isPast=true;
+      else if(now>=start&&now<=end){
+        isNow=true; currentLesson=lesson;
+        if(Math.ceil((end-now)/60000)<=15) isEnding=true;
+      }
+    }
+    
+    const coupleType=getCoupleType(lesson.subject);
+    const typeLabel=TYPE_LABELS[coupleType]||'';
+    const coupleNum=getCoupleNum(lesson.start);
+    const cleanGroup=(lesson.group||'—').replace(/\s*\(\w+\s*\{[^}]+\}\)\s*/g,'').replace(/['"]/g,'').trim();
+    
+    let cls=`lesson-item type-${coupleType}`;
+    if(isPast)cls+=' is-past';
+    else if(isEnding)cls+=' is-ending';
+    else if(isNow)cls+=' is-now';
+    
+    const nowBadge=isEnding?`<span class="badge-ending">Заканч.</span>`:isNow?`<span class="badge-now">Сейчас</span>`:'';
+    const timeLeft=isNow&&!isEnding?`<span style="font-size:0.6rem;color:var(--text-muted);margin-left:4px;">${Math.ceil(((new Date(now.getFullYear(),now.getMonth(),now.getDate(),...lesson.end.split(':').map(Number)))-now)/60000)} мин</span>`:'';
+    
+    return `<div class="${cls}">
+      <div class="lesson-top">
+        <span class="lesson-time">${lesson.start} – ${lesson.end} ${coupleNum?`<span style="opacity:0.5;font-weight:400;font-size:0.65rem;">${coupleNum}п</span>`:''}</span>
+        <div style="display:flex;gap:4px;align-items:center;">
+          ${nowBadge}
+          ${typeLabel?`<span class="lesson-type-badge badge-${coupleType}">${typeLabel}</span>`:''}
+        </div>
+      </div>
+      <div class="lesson-subject">${esc(lesson.subject)}</div>
+      <div class="lesson-meta-row">
+        <span class="lesson-meta-tag">👥 ${esc(cleanGroup)}</span>
+        <span class="lesson-meta-tag teacher">👨‍🏫 ${esc(lesson.teacher)}</span>
+      </div>
+      ${timeLeft}
+    </div>`;
+  });
+  
+  document.getElementById('detailSchedule').innerHTML=items.join('');
+  updateStatusChip(currentLesson,isToday,schedule);
+}
+
+function updateStatusChip(currentLesson,isToday,schedule){
+  const chip=document.getElementById('detailStatusChip');
+  if(!isToday){chip.className='detail-status-chip chip-unknown';chip.textContent='Другой день';return;}
+  if(!currentLesson){
+    chip.className='detail-status-chip chip-free';
+    chip.textContent=(schedule&&schedule.length>0)?'Свободна (перерыв)':'Свободна весь день';
+  } else {
+    const now=new Date();
+    const[eh,em]=currentLesson.end.split(':').map(Number);
+    const end=new Date(now.getFullYear(),now.getMonth(),now.getDate(),eh,em);
+    const mins=Math.max(0,Math.ceil((end-now)/60000));
+    if(mins<=15){chip.className='detail-status-chip chip-ending';chip.textContent=`Заканч. через ${mins} мин`;}
+    else{chip.className='detail-status-chip chip-busy';chip.textContent=`Занято • ещё ${mins} мин`;}
+  }
+}
+
+// ==================== ПЕРЕКЛЮЧЕНИЕ ДНЕЙ (убрана вкладка "Завтра") ====================
+// Теперь selectedDate — единственный источник правды
+
+// ==================== ДАТА ====================
+function shiftDate(d){
+  selectedDate=new Date(selectedDate);
+  selectedDate.setDate(selectedDate.getDate()+d);
+  scheduleCache={};
+  colorCache={};
+  if(selectedRoom) loadRoomSchedule();
+  updateAllMapColors();
+}
+
+function goToday(){
+  selectedDate=new Date();
+  scheduleCache={};
+  colorCache={};
+  if(selectedRoom) loadRoomSchedule();
+  updateAllMapColors();
+}
+
+// ==================== КАЛЕНДАРЬ ====================
+function toggleCalendar(){
+  calendarOpen=!calendarOpen;
+  const popup=document.getElementById('calendarPopup');
+  if(calendarOpen){
+    calendarMonth={year:selectedDate.getFullYear(),month:selectedDate.getMonth()};
+    renderCalendar();
+    popup.style.display='block';
+  } else {
+    popup.style.display='none';
+  }
+}
+
+function calShiftMonth(d){
+  calendarMonth.month+=d;
+  if(calendarMonth.month<0){calendarMonth.month=11;calendarMonth.year--;}
+  if(calendarMonth.month>11){calendarMonth.month=0;calendarMonth.year++;}
+  renderCalendar();
+}
+
+function renderCalendar(){
+  const {year,month}=calendarMonth;
+  const now=new Date();
+  document.getElementById('calTitle').textContent=
+    new Date(year,month,1).toLocaleDateString('ru-RU',{month:'long',year:'numeric'});
+  
+  // First weekday of month (Mon=0)
+  const firstDay=(new Date(year,month,1).getDay()+6)%7;
+  const daysInMonth=new Date(year,month+1,0).getDate();
+  
+  let html='';
+  // Empty slots before first day
+  for(let i=0;i<firstDay;i++) html+=`<div class="cal-day other-month"></div>`;
+  
+  for(let d=1;d<=daysInMonth;d++){
+    const isToday=d===now.getDate()&&month===now.getMonth()&&year===now.getFullYear();
+    const isSel=d===selectedDate.getDate()&&month===selectedDate.getMonth()&&year===selectedDate.getFullYear();
+    const dayOfWeek=(new Date(year,month,d).getDay()+6)%7;
+    const isWeekend=dayOfWeek>=5;
+    let cls='cal-day';
+    if(isToday) cls+=' today';
+    if(isSel) cls+=' selected';
+    if(isWeekend) cls+=' weekend';
+    html+=`<div class="${cls}" onclick="selectCalDay(${year},${month},${d})">${d}</div>`;
+  }
+  document.getElementById('calGrid').innerHTML=html;
+}
+
+function selectCalDay(year,month,day){
+  selectedDate=new Date(year,month,day);
+  scheduleCache={};
+  colorCache={};
+  document.getElementById('calendarPopup').style.display='none';
+  calendarOpen=false;
+  if(selectedRoom) loadRoomSchedule();
+  updateAllMapColors();
+}
+
+// ==================== ЦВЕТА КАРТЫ ====================
+async function updateAllMapColors(){
+  const rooms=document.querySelectorAll('.room-clickable');
+  const now=new Date();
+  const todayStr=fmt(selectedDate);
+  
+  for(const el of rooms){
+    const room=el.id?.replace('mr-','');
+    if(!room) continue;
+    
+    const cKey=`color_${room}_${todayStr}`;
+    if(colorCache[cKey]){
+      applyRoomColor(el,colorCache[cKey]);
+      continue;
+    }
+    
+    const sKey=`${room}_${todayStr}`;
+    let schedule=scheduleCache[sKey];
+    if(!schedule){
+      try{
+        const data=await fetchAPI(`${API}/api/debug/${encodeURIComponent(room)}?date=${todayStr}`);
+        const d2=new Date(selectedDate);d2.setDate(d2.getDate()+1);
+        scheduleCache[sKey]=data.today_schedule||[];
+        scheduleCache[`${room}_${fmt(d2)}`]=data.tomorrow_schedule||[];
+        schedule=scheduleCache[sKey];
+      }catch(e){schedule=[];}
+    }
+    
+    let status='free';
+    const isSelectedToday=fmt(selectedDate)===fmt(new Date());
+    if(!isSelectedToday){status='unknown';}
+    else{
+      for(const lesson of schedule){
+        const[sh,sm]=lesson.start.split(':').map(Number);
+        const[eh,em]=lesson.end.split(':').map(Number);
+        const start=new Date(now.getFullYear(),now.getMonth(),now.getDate(),sh,sm);
+        const end=new Date(now.getFullYear(),now.getMonth(),now.getDate(),eh,em);
+        if(now>=start&&now<=end){
+          status=Math.ceil((end-now)/60000)<=15?'ending':'busy';
+          break;
+        }
+      }
+    }
+    
+    colorCache[cKey]=status;
+    applyRoomColor(el,status);
+  }
+}
+
+function applyRoomColor(el,status){
+  el.classList.remove('room-fill-free','room-fill-busy','room-fill-ending','room-fill-unknown');
+  el.classList.add(`room-fill-${status}`);
+}
+
+// ==================== ПОИСК ====================
+async function loadAllRooms(){
+  try{
+    allRooms=await fetchAPI(`${API}/api/all_rooms`)||[];
+  }catch(e){allRooms=[];}
+}
+
+function onSearchInput(val){
+  if(!val.trim()){hideDropdown();return;}
+  const q=val.toLowerCase();
+  const results=allRooms.filter(r=>r.toLowerCase().includes(q)).slice(0,20);
+  renderDropdown(results);
+}
+
+function renderDropdown(rooms){
+  const d=document.getElementById('searchDropdown');
+  if(!rooms.length){d.style.display='none';return;}
+  
+  d.innerHTML=`<div class="dropdown-section-title">Аудитории (${rooms.length})</div>`+
+    rooms.map(r=>{
+      const status=getKnownStatus(r);
+      return `<div class="dropdown-room-item" onmousedown="selectFromSearch('${r.replace(/'/g,"\\'")}')">
+        <div class="legend-dot dot-${status}"></div>
+        <span class="dropdown-room-name">${esc(r)}</span>
+        <span class="dropdown-room-sub">${getRoomCategory(r)}</span>
+      </div>`;
+    }).join('');
+  d.style.display='block';
+}
+
+function getKnownStatus(room){
+  const todayStr=fmt(new Date());
+  return colorCache[`color_${room}_${todayStr}`]||'unknown';
+}
+
+function getRoomCategory(r){
+  if(/^\d+$/.test(r)) return 'Аудитория';
+  if(r.toUpperCase().includes('ТУПК')) return 'ТУПК';
+  if(r.toUpperCase().includes('ЦНО')) return 'ЦНО';
+  if(r.toUpperCase().includes('КВАНТ')) return 'Кванториум';
+  return 'Помещение';
+}
+
+function showDropdown(){
+  const val=document.getElementById('searchInput').value;
+  if(val.trim()) onSearchInput(val);
+}
+
+function hideDropdown(){
+  document.getElementById('searchDropdown').style.display='none';
+}
+
+function hideDropdownDelayed(){
+  setTimeout(hideDropdown,200);
+}
+
+async function selectFromSearch(room){
+  document.getElementById('searchInput').value=room;
+  hideDropdown();
+  
+  const el=document.getElementById(`mr-${room}`);
+  if(el){el.click();}
+  else{
+    if(KNOWN_ROOMS_1.has(room)){switchFloor(1);setTimeout(()=>{const e=document.getElementById(`mr-${room}`);if(e)e.click();},200);}
+    else{
+      selectedRoom=room;
+      document.getElementById('detailRoomName').textContent=`Ауд. ${room}`;
+      document.getElementById('detailPanel').classList.add('open');
+      document.getElementById('mapNoRoomHint').style.display='none';
+      await loadRoomSchedule();
+    }
+  }
+}
+
+// ==================== PINCH-ZOOM MAP ====================
+function initMapPinchZoom(){
+  const wrapper=document.getElementById('mapWrapper');
+  let scale=1,startDist=0,startScale=1,originX=0,originY=0,isPinching=false;
+  let tapTimer=null,lastTap=0;
+
+  function getCenter(t){
+    return {
+      x:(t[0].clientX+t[1].clientX)/2,
+      y:(t[0].clientY+t[1].clientY)/2
+    };
+  }
+  function getDist(t){
+    const dx=t[0].clientX-t[1].clientX;
+    const dy=t[0].clientY-t[1].clientY;
+    return Math.sqrt(dx*dx+dy*dy);
+  }
+
+  wrapper.addEventListener('touchstart',e=>{
+    if(e.touches.length===2){
+      e.preventDefault();
+      isPinching=true;
+      startDist=getDist(e.touches);
+      startScale=scale;
+    }
+  },{passive:false});
+
+  wrapper.addEventListener('touchmove',e=>{
+    if(e.touches.length===2&&isPinching){
+      e.preventDefault();
+      const d=getDist(e.touches);
+      scale=Math.min(4,Math.max(0.8,startScale*(d/startDist)));
+      const svg=document.getElementById('svgMap');
+      if(svg) svg.style.transform=`scale(${scale})`;
+      svg.style.transformOrigin='center center';
+    }
+  },{passive:false});
+
+  wrapper.addEventListener('touchend',e=>{
+    if(e.touches.length<2) isPinching=false;
+    // Double-tap to reset
+    const now=Date.now();
+    if(now-lastTap<300){
+      scale=1;
+      const svg=document.getElementById('svgMap');
+      if(svg){svg.style.transform='';svg.style.transformOrigin='';}
+    }
+    lastTap=now;
+  });
+}
+
+// ==================== АВТООБНОВЛЕНИЕ ====================
+function startAutoRefresh(){
+  if(refreshTimer) clearInterval(refreshTimer);
+  refreshTimer=setInterval(async()=>{
+    colorCache={};
+    await updateAllMapColors();
+    if(selectedRoom&&!isLoadingDetail) loadRoomSchedule();
+  },60000);
 }
 
 // ==================== ИНИЦИАЛИЗАЦИЯ ====================
-async function init() {
-    const now = new Date();
-    selectedDate = now;
-    document.getElementById('datePicker').value = formatDateISO(now);
-    updateLabels(now);
-    updateClock();
-    clockInterval = setInterval(updateClock, 1000);
-    await loadRooms();
-    renderRoomGrid();
-    startAutoRefresh();
-}
-
-function updateClock() {
-    const now = new Date();
-    document.getElementById('current-time').textContent = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
-    document.getElementById('current-date').textContent = formatDateDMY(now);
-}
-
-function updateLabels(forDate) {
-    const now = new Date();
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const target = new Date(forDate.getFullYear(), forDate.getMonth(), forDate.getDate());
-    const diff = Math.round((target - today) / (1000 * 60 * 60 * 24));
-    
-    if (diff === 0) {
-        document.getElementById('day1-label').textContent = 'Сегодня';
-        document.getElementById('day2-label').textContent = 'Завтра';
-    } else if (diff === -1) {
-        document.getElementById('day1-label').textContent = 'Вчера';
-        document.getElementById('day2-label').textContent = 'Сегодня';
-    } else {
-        document.getElementById('day1-label').textContent = formatDateDMY(forDate);
-        const day2 = new Date(forDate); day2.setDate(day2.getDate() + 1);
-        document.getElementById('day2-label').textContent = formatDateDMY(day2);
-    }
-}
-
-// ==================== ДАТА ====================
-function onDateChange() {
-    const val = document.getElementById('datePicker').value;
-    if (val) {
-        const parts = val.split('-');
-        selectedDate = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]), 12, 0, 0);
-    } else {
-        selectedDate = new Date();
-    }
-    updateLabels(selectedDate);
-    if (currentRoom) loadSchedule(currentRoom);
-}
-
-function shiftDate(days) {
-    selectedDate.setDate(selectedDate.getDate() + days);
-    document.getElementById('datePicker').value = formatDateISO(selectedDate);
-    updateLabels(selectedDate);
-    if (currentRoom) loadSchedule(currentRoom);
-}
-
-function goToday() {
-    selectedDate = new Date();
-    document.getElementById('datePicker').value = formatDateISO(selectedDate);
-    updateLabels(selectedDate);
-    if (currentRoom) loadSchedule(currentRoom);
-}
-
-// ==================== КАТЕГОРИИ ====================
-function toggleCategory(cat) {
-    if (activeCategories.has(cat)) { activeCategories.delete(cat); }
-    else { activeCategories.add(cat); }
-    updateCategoryButtons();
-    renderRoomGrid();
-}
-
-function updateCategoryButtons() {
-    document.querySelectorAll('.category-tab').forEach(tab => {
-        tab.classList.toggle('active', activeCategories.has(tab.dataset.cat));
-    });
-}
-
-function getFilteredRooms() {
-    const searchQuery = document.getElementById('searchInput').value.toLowerCase();
-    let source = [];
-    
-    if (activeCategories.size === 0) {
-        // Ничего не выбрано — показываем ВСЕ если есть поисковый запрос
-        if (searchQuery) {
-            source = [...allRooms];
-        } else {
-            return [];
-        }
-    } else if (activeCategories.has('all')) {
-        source = [...allRooms];
-    } else {
-        source = allRooms.filter(r => activeCategories.has(getRoomCategory(r)));
-    }
-    
-    if (searchQuery) {
-        source = source.filter(r => r.toLowerCase().includes(searchQuery));
-    }
-    
-    return source;
-}
-
-// ==================== ЗАГРУЗКА ====================
-async function loadRooms() {
-    try {
-        const r = await fetchWithRetry('https://schedule-api-myayach.amvera.io/api/all_rooms');
-        allRooms = r || [];
-    } catch(e) { console.error(e); }
-}
-
-function renderRoomGrid() {
-    const grid = document.getElementById('roomGrid');
-    const sectionTitle = document.getElementById('sectionTitle');
-    const roomCount = document.getElementById('roomCount');
-    
-    let filtered = getFilteredRooms();
-    
-    if (activeCategories.size === 1) {
-        sectionTitle.textContent = CATEGORY_TITLES[[...activeCategories][0]] || '';
-    } else if (activeCategories.size > 1) {
-        sectionTitle.textContent = 'Выбранные аудитории';
-    } else {
-        sectionTitle.textContent = '';
-    }
-    
-    roomCount.textContent = filtered.length > 0 ? `${filtered.length} ауд.` : '';
-    
-    if (filtered.length === 0) {
-        grid.innerHTML = '';
-        return;
-    }
-    
-    grid.innerHTML = filtered.map(r => `
-        <button class="room-chip ${r === currentRoom ? 'active' : ''}" onclick="selectRoom('${r.replace(/'/g, "\\'")}')">${r}</button>
-    `).join('');
-}
-
-async function selectRoom(room) {
-    if (currentRoom === room) return;
-    currentRoom = room;
-    renderRoomGrid();
-    await loadSchedule(room);
-}
-
-async function loadSchedule(room) {
-    if (isRefreshing) return;
-    isRefreshing = true;
-    setStatus('loading', '🔄', 'Загрузка...', `Аудитория ${room}`, null);
-    
-    try {
-        const dateStr = formatDateISO(selectedDate);
-        const data = await fetchWithRetry(`https://schedule-api-myayach.amvera.io/api/debug/${encodeURIComponent(room)}?date=${dateStr}`);
-        
-        const todaySchedule = data.today_schedule || [];
-        const tomorrowSchedule = data.tomorrow_schedule || [];
-        const now = new Date();
-        const isToday = formatDateISO(selectedDate) === formatDateISO(new Date());
-        
-        const r1 = renderDaySchedule(todaySchedule, isToday ? now : null);
-        document.getElementById('list-day1').innerHTML = r1.html;
-        const r2 = renderDaySchedule(tomorrowSchedule, false);
-        document.getElementById('list-day2').innerHTML = r2.html;
-        
-        const d1 = new Date(selectedDate);
-        const d2 = new Date(selectedDate); d2.setDate(d2.getDate() + 1);
-        document.getElementById('date-day1').textContent = formatDateDMY(d1);
-        document.getElementById('date-day2').textContent = formatDateDMY(d2);
-        
-        updateLabels(selectedDate);
-        updateRoomStatus(r1.currentLesson, room, todaySchedule);
-    } catch(e) {
-        setStatus('error', '❌', 'Ошибка', e.message, null);
-        document.getElementById('list-day1').innerHTML = '<div class="empty-state"><div class="empty-icon">⚠️</div><h3>Ошибка</h3></div>';
-        document.getElementById('list-day2').innerHTML = '<div class="empty-state"><div class="empty-icon">⚠️</div><h3>Ошибка</h3></div>';
-    } finally { isRefreshing = false; }
-}
-
-function updateRoomStatus(currentLesson, room, todaySchedule) {
-    if (!currentLesson) {
-        if (todaySchedule && todaySchedule.length > 0) {
-            setStatus('free', '🟢', 'Аудитория свободна', `Кабинет ${room} • Сейчас перерыв между парами`, null);
-        } else {
-            setStatus('free', '🟢', 'Аудитория свободна', `Кабинет ${room} • Сегодня занятий нет`, null);
-        }
-        return;
-    }
-    const now = new Date();
-    const [endH, endM] = currentLesson.end.split(':').map(Number);
-    const endTime = new Date(now.getFullYear(), now.getMonth(), now.getDate(), endH, endM, 0);
-    const timeLeft = Math.max(0, Math.ceil((endTime - now) / 60000));
-    const coupleNum = getCoupleNumber(`${currentLesson.start} - ${currentLesson.end}`);
-    
-    if (timeLeft <= 15) {
-        setStatus('ending', '🟡', `Заканчивается через ${timeLeft} мин`, `${currentLesson.subject} • ${currentLesson.teacher}`, coupleNum);
-    } else {
-        setStatus('busy', '🔴', `Занято • осталось ${timeLeft} мин`, `${currentLesson.subject} • ${currentLesson.teacher}`, coupleNum);
-    }
-}
-
-function setStatus(type, icon, mainText, subText, coupleNum) {
-    const bar = document.getElementById('status-bar');
-    bar.className = `status-bar ${type}`;
-    bar.querySelector('.status-icon').textContent = icon;
-    bar.querySelector('.main-text').textContent = mainText;
-    bar.querySelector('.sub-text').textContent = subText;
-    bar.querySelector('.couple-num').textContent = coupleNum || '—';
-    bar.querySelector('.couple-label').textContent = coupleNum ? 'пара' : '';
-}
-
-function renderDaySchedule(schedule, currentTime) {
-    if (!schedule || schedule.length === 0) {
-        return { html: '<div class="empty-state"><div class="empty-icon">📭</div><h3>Нет занятий</h3><p>Аудитория свободна весь день</p></div>', currentLesson: null };
-    }
-    
-    let currentLesson = null;
-    
-    const html = schedule.map(lesson => {
-        let isNow = false, isEnding = false;
-        
-        if (currentTime) {
-            const [sh, sm] = lesson.start.split(':').map(Number);
-            const [eh, em] = lesson.end.split(':').map(Number);
-            const t = new Date();
-            const start = new Date(t.getFullYear(), t.getMonth(), t.getDate(), sh, sm);
-            const end = new Date(t.getFullYear(), t.getMonth(), t.getDate(), eh, em);
-            
-            if (currentTime > end) {
-                return `<div class="lesson-card past" style="opacity:0.3"><div class="lesson-header"><span class="lesson-couple-num">${getCoupleNumber(lesson.start+' - '+lesson.end)?getCoupleNumber(lesson.start+' - '+lesson.end)+' пара':''}</span>${getCoupleLabel(lesson.subject)?`<span class="lesson-type-badge badge-${getCoupleType(lesson.subject)}">${getCoupleLabel(lesson.subject)}</span>`:''}</div><div class="lesson-time-row">⏰ ${lesson.start} – ${lesson.end}</div><div class="lesson-subject">${escapeHtml(lesson.subject)}</div></div>`;
-            }
-            
-            if (currentTime >= start && currentTime <= end) {
-                isNow = true; currentLesson = lesson;
-                if (Math.ceil((end - currentTime) / 60000) <= 15) isEnding = true;
-            }
-        }
-        
-        const coupleNum = getCoupleNumber(`${lesson.start} - ${lesson.end}`);
-        const coupleType = getCoupleType(lesson.subject);
-        const typeLabel = getCoupleLabel(lesson.subject);
-        let cls = `lesson-card type-${coupleType}`;
-        if (isNow && isEnding) cls += ' ending'; else if (isNow) cls += ' current';
-        
-        const cleanGroup = (lesson.group||'—').replace(/\s*\(\w+\s*\{[^}]+\}\)\s*/g,'').replace(/['"]/g,'').trim();
-        
-        return `<div class="${cls}">
-            <div class="lesson-header"><span class="lesson-couple-num">${coupleNum?coupleNum+' пара':''}</span>${typeLabel?`<span class="lesson-type-badge badge-${coupleType}">${typeLabel}</span>`:`<span class="lesson-type-badge badge-other">Прочее</span>`}</div>
-            <div class="lesson-time-row">⏰ ${lesson.start} – ${lesson.end} ${isNow&&isEnding?'<span class="badge-ending">Заканч.</span>':isNow?'<span class="badge-now">Идёт</span>':''}</div>
-            <div class="lesson-subject">${escapeHtml(lesson.subject)}</div>
-            <div class="lesson-meta"><span>👥 ${escapeHtml(cleanGroup)}</span><span class="teacher-name">👨‍🏫 ${escapeHtml(lesson.teacher)}</span></div>
-        </div>`;
-    }).join('');
-    
-    return { html, currentLesson };
-}
-
-async function fetchWithRetry(url, retries=3, delay=1000) {
-    for (let i=0; i<retries; i++) {
-        try {
-            const res = await fetch(url);
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            return await res.json();
-        } catch(e) { if (i===retries-1) throw e; await new Promise(r=>setTimeout(r, delay*(i+1))); }
-    }
-}
-
-function escapeHtml(text) { if(!text) return '—'; const d=document.createElement('div'); d.textContent=text; return d.innerHTML; }
-
-function startAutoRefresh() {
-    if (refreshInterval) clearInterval(refreshInterval);
-    refreshInterval = setInterval(() => { if(currentRoom) loadSchedule(currentRoom); }, 30000);
+async function init(){
+  initTheme();
+  updateClock();
+  setInterval(updateClock,1000);
+  
+  renderMap();
+  document.getElementById('mapLoading').classList.add('hidden');
+  
+  await loadAllRooms();
+  
+  // Init map pinch-zoom after render
+  initMapPinchZoom();
+  
+  updateAllMapColors();
+  startAutoRefresh();
 }
 
 init();
